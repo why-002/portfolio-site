@@ -1,0 +1,124 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const readingList = [
+    {
+        title: "TCP/IP Illustrated, Volume 2: The Implementation",
+        author: "Gary R. Wright & W. Richard Stevens",
+        status: "want",
+        notes: "",
+    },
+    {
+        title: "Rust for Rustaceans",
+        author: "Jim Blandy",
+        status: "want",
+        notes: "",
+    },
+    {
+        title: "Rust Atomics and Locks",
+        author: "Mara Bos",
+        status: "reading",
+        notes: "",
+    },
+    {
+        title: "Designing Data-Intensive Applications",
+        author: "Martin Kleppmann",
+        status: "read",
+        notes: "",
+    },
+    {
+        title: "Software Architecture: The Hard Parts",
+        author: "Neal Ford, Mark Maco, Ramnivas Laddad & Jainish Patel",
+        status: "read",
+        notes: "",
+    },
+    {
+        title: "Understanding Distributed Systems",
+        author: "Roberto Vitillo",
+        status: "read",
+        notes: "",
+    },
+];
+
+const statusStyles: Record<
+    string,
+    { label: string; tint: string; accent: string; dot: string }
+> = {
+    want: {
+        label: "Want to Read",
+        tint: "bg-primary/5",
+        accent: "border-primary/30",
+        dot: "bg-primary/40",
+    },
+    reading: {
+        label: "Currently Reading",
+        tint: "bg-primary/10",
+        accent: "border-primary/60",
+        dot: "bg-primary/70",
+    },
+    read: {
+        label: "Read",
+        tint: "bg-primary/15",
+        accent: "border-primary",
+        dot: "bg-primary",
+    },
+};
+
+const sections = ["want", "reading", "read"];
+const groupedBooks = Object.fromEntries(
+    sections.map((key) => [
+        key,
+        readingList.filter((book) => book.status === key),
+    ])
+);
+---
+
+<Layout>
+    <section id="reading" class="mb-16">
+        <h2 class="text-5xl font-bold mb-8 text-primary">Reading List</h2>
+        <p class="text-xl mb-12 max-w-2xl opacity-80">
+            A collection of books I'm reading, have read, or want to read.
+        </p>
+
+        <div class="space-y-12">
+            {
+                sections.map((key) => {
+                    const style = statusStyles[key];
+                    const books = groupedBooks[key];
+                    return (
+                        <div>
+                            <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                                <span class={`w-2.5 h-2.5 rounded-full ${style.dot}`}></span>
+                                {style.label}
+                            </h3>
+
+                            {books.length > 0 ? (
+                                <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                                    {books.map((book) => (
+                                        <div
+                                            class={`rounded-lg p-5 border-l-4 ${style.accent} ${style.tint}`}
+                                        >
+                                            <h4 class="font-bold text-lg">
+                                                {book.title}
+                                            </h4>
+                                            <p class="text-sm opacity-70">
+                                                by {book.author}
+                                            </p>
+                                            {book.notes && (
+                                                <p class="text-sm mt-2 opacity-80">
+                                                    {book.notes}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p class="opacity-60 italic">Nothing here yet.</p>
+                            )}
+                        </div>
+                    );
+                })
+            }
+        </div>
+    </section>
+</Layout>
